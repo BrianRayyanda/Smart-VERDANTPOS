@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Manajemen Master Data Produk</h1>
+    <p>Tambah produk baru atau perbarui jumlah stok barang yang baru datang dari supplier.</p>
+</div>
+
+<div class="panel-secondary" style="margin-bottom: 24px;">
+    <div class="panel-title">Tambah Produk Baru</div>
+    <form method="POST" action="{{ url_for('tambah_produk') }}" style="display:grid; grid-template-columns: 1fr 2fr 1.2fr 1.2fr 1fr auto; gap:12px;">
+        <input type="text" name="kode_barang" placeholder="Kode (BRG-006)" required>
+        <input type="text" name="nama_barang" placeholder="Nama Produk" required>
+        <select name="kategori">
+            <option value="Minuman">Minuman</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Camilan">Camilan</option>
+        </select>
+        <input type="number" name="harga" placeholder="Harga (Rp)" min="500" required>
+        <input type="number" name="stok" placeholder="Stok Awal" min="0" required>
+        <button type="submit" class="btn btn-primary">+ Simpan</button>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Daftar Stok Gudang Saat Ini</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Harga Jual</th>
+                <th>Stok Tersedia</th>
+                <th>Tambah Stok (Restock)</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in produk_list %}
+            <tr>
+                <td><strong>{{ p.kode_barang }}</strong></td>
+                <td>{{ p.nama_barang }}</td>
+                <td>{{ p.kategori }}</td>
+                <td>{{ p.harga | rupiah }}</td>
+                <td><strong>{{ p.stok }}</strong> unit</td>
+                <td>
+                    <form method="POST" action="{{ url_for('restock_produk', id_produk=p.id_produk) }}" style="display:flex; gap:6px;">
+                        <input type="number" name="tambah_stok" min="1" value="10" style="width:75px; padding:6px 8px;">
+                        <button type="submit" class="btn btn-accent" style="padding:6px 12px;">+ Isi</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('hapus_produk', id_produk=p.id_produk) }}" onsubmit="return confirm('Hapus produk ini?')">
+                        <button type="submit" class="btn" style="background:#E8DDC9; color:#303833; padding:6px 12px;">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

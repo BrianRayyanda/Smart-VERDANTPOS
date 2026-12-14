@@ -1,0 +1,326 @@
+:root {
+    --deep-forest: #243B32;
+    --soft-sage: #A8B89A;
+    --warm-sand: #E8DDC9;
+    --ivory-white: #F7F6F0;
+    --charcoal-green: #303833;
+    --surface-card: #FFFFFF;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--ivory-white);
+    color: var(--charcoal-green);
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Navigasi (Deep Forest) */
+.sidebar {
+    width: 260px;
+    background-color: var(--deep-forest);
+    color: var(--ivory-white);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: fixed;
+    height: 100vh;
+}
+
+.brand {
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(232, 221, 201, 0.2);
+    margin-bottom: 24px;
+}
+
+.brand h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ivory-white);
+    letter-spacing: -0.02em;
+}
+
+.brand span {
+    font-size: 0.8rem;
+    color: var(--soft-sage);
+    display: block;
+    margin-top: 4px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-links a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--ivory-white);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.nav-links a:hover {
+    background-color: rgba(168, 184, 154, 0.18);
+}
+
+.nav-links a.active {
+    background-color: var(--soft-sage);
+    color: var(--deep-forest);
+    font-weight: 700;
+}
+
+.sidebar-footer {
+    background-color: rgba(232, 221, 201, 0.1);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: var(--warm-sand);
+    line-height: 1.5;
+}
+
+/* Konten Utama (Ivory White) */
+.main-content {
+    margin-left: 260px;
+    flex: 1;
+    padding: 32px 36px;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--charcoal-green);
+}
+
+.page-header p {
+    color: var(--charcoal-green);
+    opacity: 0.8;
+    margin-top: 4px;
+    font-size: 0.95rem;
+}
+
+/* Notifikasi Flash */
+.alert {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 1px solid var(--deep-forest);
+}
+
+.alert-success {
+    background-color: var(--soft-sage);
+    color: var(--deep-forest);
+}
+
+.alert-warning {
+    background-color: var(--warm-sand);
+    color: var(--charcoal-green);
+}
+
+/* Kartu Ringkasan KPI */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.kpi-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--warm-sand);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.kpi-card.highlight {
+    background-color: var(--warm-sand);
+}
+
+.kpi-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--charcoal-green);
+    opacity: 0.75;
+}
+
+.kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--deep-forest);
+    margin-top: 8px;
+}
+
+/* Panel & Kartu */
+.panel {
+    background-color: var(--surface-card);
+    border: 1px solid var(--warm-sand);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.panel-secondary {
+    background-color: var(--warm-sand);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep-forest);
+    margin-bottom: 16px;
+}
+
+/* Tabel Data */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+thead th {
+    background-color: var(--warm-sand);
+    color: var(--charcoal-green);
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 700;
+}
+
+thead th:first-child { border-top-left-radius: 8px; }
+thead th:last-child { border-top-right-radius: 8px; }
+
+tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--warm-sand);
+    color: var(--charcoal-green);
+}
+
+/* Badge Status */
+.badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.badge-aman {
+    background-color: var(--soft-sage);
+    color: var(--deep-forest);
+}
+
+.badge-kritis {
+    background-color: var(--warm-sand);
+    color: var(--charcoal-green);
+    border: 1px solid var(--deep-forest);
+}
+
+.badge-habis {
+    background-color: var(--deep-forest);
+    color: var(--ivory-white);
+}
+
+/* Tombol & Input Form */
+.btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: var(--deep-forest);
+    color: var(--ivory-white);
+}
+
+.btn-primary:hover {
+    background-color: var(--soft-sage);
+    color: var(--deep-forest);
+}
+
+.btn-accent {
+    background-color: var(--soft-sage);
+    color: var(--deep-forest);
+}
+
+.btn-accent:hover {
+    background-color: var(--deep-forest);
+    color: var(--ivory-white);
+}
+
+input, select {
+    padding: 10px 12px;
+    border: 1px solid var(--soft-sage);
+    border-radius: 8px;
+    background-color: var(--ivory-white);
+    color: var(--charcoal-green);
+    font-size: 0.9rem;
+}
+
+input:focus, select:focus {
+    outline: 2px solid var(--deep-forest);
+}
+
+/* Layout Khusus Kasir */
+.kasir-layout {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 24px;
+}
+
+.produk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.produk-item {
+    background-color: var(--surface-card);
+    border: 1px solid var(--warm-sand);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.produk-item h4 {
+    color: var(--charcoal-green);
+    font-size: 1rem;
+}
+
+.produk-meta {
+    font-size: 0.85rem;
+    color: var(--charcoal-green);
+    opacity: 0.8;
+}
+
+@media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .kasir-layout { grid-template-columns: 1fr; }
+}

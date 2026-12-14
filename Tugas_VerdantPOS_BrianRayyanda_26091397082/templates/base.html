@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPOS & Prediksi Stok</title>
+    <!-- Load Font Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <h2>VerdantPOS</h2>
+                <span>Smart Inventory & Forecasting</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if active_page == 'dashboard' else '' }}">Dashboard & Prediksi</a></li>
+                <li><a href="{{ url_for('kasir') }}" class="{{ 'active' if active_page == 'kasir' else '' }}">Kasir Transaksi</a></li>
+                <li><a href="{{ url_for('produk') }}" class="{{ 'active' if active_page == 'produk' else '' }}">Kelola Data Produk</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <strong>Manajemen Informatika</strong><br>
+            Sistem Informasi POS & Prediksi Stok Berbasis Python + MySQL
+        </div>
+    </aside>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

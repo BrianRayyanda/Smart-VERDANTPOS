@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard Analitik & Prediksi Stok</h1>
+    <p>Ringkasan performa penjualan 7 hari terakhir dan estimasi kebutuhan pengadaan barang.</p>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Pendapatan (7 Hari)</div>
+        <div class="kpi-value">{{ pendapatan_7_hari | rupiah }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Transaksi</div>
+        <div class="kpi-value">{{ total_transaksi }} Nota</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Katalog Produk</div>
+        <div class="kpi-value">{{ total_produk }} Item</div>
+    </div>
+    <div class="kpi-card highlight">
+        <div class="kpi-label">Perlu Restock Segera</div>
+        <div class="kpi-value">{{ jumlah_kritis }} Produk</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Tren Pendapatan Harian (7 Hari Terakhir)</div>
+    <canvas id="grafikPenjualan" height="85"></canvas>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Hasil Prediksi Kebutuhan Stok (Metode Moving Average 7 Hari)</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th>Stok Saat Ini</th>
+                <th>Rata-rata Terjual/Hari</th>
+                <th>Prediksi 7 Hari</th>
+                <th>Estimasi Habis</th>
+                <th>Status</th>
+                <th>Rekomendasi Sistem</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in hasil_prediksi %}
+            <tr>
+                <td><strong>{{ item.kode_barang }}</strong></td>
+                <td>{{ item.nama_barang }}</td>
+                <td><strong>{{ item.stok }}</strong> unit</td>
+                <td>{{ item.rata_harian }} unit/hari</td>
+                <td>{{ item.prediksi_7_hari }} unit</td>
+                <td>{{ item.estimasi_habis }}</td>
+                <td>
+                    {% if item.status == 'Aman' %}
+                        <span class="badge badge-aman">Aman</span>
+                    {% elif item.status == 'Kritis' %}
+                        <span class="badge badge-kritis">Kritis</span>
+                    {% else %}
+                        <span class="badge badge-habis">Habis</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.rekomendasi }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('grafikPenjualan').getContext('2d');
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = '#303833';
+
+new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: JSON.parse('{{ label_grafik | safe }}'),
+            datasets: [{
+                label: 'Omzet Harian (Rp)',
+                data: JSON.parse('{{ data_grafik | safe }}'),
+                backgroundColor: '#A8B89A',
+                borderColor: '#243B32',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#E8DDC9' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

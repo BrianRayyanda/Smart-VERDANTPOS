@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Kasir Transaksi (Point of Sale)</h1>
+    <p>Pilih produk untuk dicatat ke nota penjualan. Stok database akan otomatis berkurang.</p>
+</div>
+
+<div class="kasir-layout">
+    <div>
+        <div class="panel-title">Daftar Menu & Barang Tersedia</div>
+        <div class="produk-grid">
+            {% for p in produk_list %}
+            <div class="produk-item">
+                <div>
+                    <span class="badge badge-aman">{{ p.kategori }}</span>
+                    <h4 style="margin-top: 8px;">{{ p.nama_barang }}</h4>
+                    <div class="produk-meta" style="margin-top: 4px;">
+                        {{ p.harga | rupiah }} &bull; Sisa Stok: <strong>{{ p.stok }}</strong>
+                    </div>
+                </div>
+                {% if p.stok > 0 %}
+                <button type="button" class="btn btn-accent"
+                    data-id="{{ p.id_produk }}"
+                    data-nama="{{ p.nama_barang }}"
+                    data-harga="{{ p.harga }}"
+                    data-stok="{{ p.stok }}"
+                    onclick="tambahKeranjang(this)">
+                    + Tambah ke Nota
+                </button>
+                {% else %}
+                <button type="button" class="btn" style="background:#E8DDC9; opacity:0.6; cursor:not-allowed;" disabled>
+                    Stok Habis
+                </button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel-secondary">
+        <div class="panel-title">Rincian Nota Pembelian</div>
+        <table style="background:#FFFFFF; border-radius:8px; overflow:hidden; margin-bottom:16px;">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tabel-keranjang">
+                <tr>
+                    <td colspan="4" style="text-align:center; opacity:0.7;">Belum ada barang dipilih</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700; color:#243B32; margin-bottom:16px;">
+            <span>Total Tagihan:</span>
+            <span id="total-tagihan">Rp 0</span>
+        </div>
+
+        <div style="margin-bottom:12px;">
+            <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:6px;">Uang Tunai Diterima (Rp)</label>
+            <input type="number" id="uang-bayar" placeholder="Contoh: 50000" style="width:100%;" oninput="hitungKembalian()">
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem; font-weight:600; margin-bottom:18px;">
+            <span>Kembalian:</span>
+            <span id="teks-kembalian">Rp 0</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('kasir') }}" onsubmit="return siapkanSubmit()">
+            <input type="hidden" name="keranjang_data" id="keranjang-data">
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
+                Simpan Transaksi & Cetak Nota
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let keranjang = [];
+    let totalBelanja = 0;
+
+    function formatRupiah(angka) {
+        return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+function tambahKeranjang(btn) {
+        const id = parseInt(btn.dataset.id);
+        const nama = btn.dataset.nama;
+        const harga = parseInt(btn.dataset.harga);
+        const maxStok = parseInt(btn.dataset.stok);
+
+        const indeks = keranjang.findIndex(item => item.id_produk === id);
+        if (indeks !== -1) {
+            if (keranjang[indeks].qty < maxStok) {
+                keranjang[indeks].qty += 1;
+            } else {
+                alert('Jumlah melebihi sisa stok yang tersedia!');
+                return;
+            }
+        } else {
+            keranjang.push({ id_produk: id, nama: nama, harga: harga, qty: 1 });
+        }
+        renderKeranjang();
+    }
+
+    function hapusItem(indeks) {
+        keranjang.splice(indeks, 1);
+        renderKeranjang();
+    }
+
+    function renderKeranjang() {
+        const tbody = document.getElementById('tabel-keranjang');
+        tbody.innerHTML = '';
+        totalBelanja = 0;
+
+        if (keranjang.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; opacity:0.7;">Belum ada barang dipilih</td></tr>';
+            document.getElementById('total-tagihan').innerText = 'Rp 0';
+            hitungKembalian();
+            return;
+        }
+
+        keranjang.forEach((item, idx) => {
+            const subtotal = item.harga * item.qty;
+            totalBelanja += subtotal;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.nama}</td>
+                    <td><strong>${item.qty}x</strong></td>
+                    <td>${formatRupiah(subtotal)}</td>
+                    <td><button type="button" onclick="hapusItem(${idx})" style="background:none; border:none; color:#243B32; font-weight:700; cursor:pointer;">X</button></td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('total-tagihan').innerText = formatRupiah(totalBelanja);
+        hitungKembalian();
+    }
+
+    function hitungKembalian() {
+        const bayar = parseInt(document.getElementById('uang-bayar').value) || 0;
+        const kembali = bayar - totalBelanja;
+        document.getElementById('teks-kembalian').innerText = kembali >= 0 ? formatRupiah(kembali) : 'Uang kurang';
+    }
+
+    function siapkanSubmit() {
+        if (keranjang.length === 0) {
+            alert('Pilih minimal satu produk terlebih dahulu.');
+            return false;
+        }
+        const bayar = parseInt(document.getElementById('uang-bayar').value) || 0;
+        if (bayar < totalBelanja) {
+            alert('Nominal uang tunai masih kurang dari total tagihan.');
+            return false;
+        }
+        document.getElementById('keranjang-data').value = JSON.stringify(keranjang);
+        return true;
+    }
+</script>
+{% endblock %}
